@@ -1,0 +1,3 @@
+*.o
+arkanoid
+.DS_Store
