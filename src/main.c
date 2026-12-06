@@ -2,10 +2,10 @@
 #include "types.h"
 #include "menu.h"
 #include <time.h>
-
-srand((unsigned)time(NULL));
+#include <stdlib.h>
 
 int main(void) {
+    srand((unsigned)time(NULL));
     /* Заглушки: заменим вызовами модулей, когда они появятся */
     Record demo[2] = { {"Ivan", 2, 340}, {"Anna", 1, 120} };
     int level_count = 3;
