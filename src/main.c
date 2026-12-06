@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include "types.h"
 #include "menu.h"
+#include <time.h>
+
+srand((unsigned)time(NULL));
 
 int main(void) {
     /* Заглушки: заменим вызовами модулей, когда они появятся */
