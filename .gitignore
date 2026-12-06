@@ -1,3 +1,5 @@
 *.o
 arkanoid
 .DS_Store
+.vscode/
+test_run
