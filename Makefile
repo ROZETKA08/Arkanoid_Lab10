@@ -2,7 +2,8 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -Isrc
 LDLIBS  = -lm
 HEADERS = $(wildcard src/*.h)
-OBJS    = src/main.o src/menu.o src/bricks.o src/ball.o
+OBJS    = src/main.o src/menu.o src/bricks.o src/ball.o src/levels.o src/render.o
+
 
 arkanoid: $(OBJS)
 	$(CC) -o arkanoid $(OBJS) $(LDLIBS)
