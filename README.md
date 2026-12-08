@@ -10,7 +10,6 @@
 ## Сборка и запуск
     make            # сборка
     ./arkanoid      # запуск (из корня проекта, где лежит levels.txt)
-    make test       # тест модулей 1 и 2
     make clean      # очистка
 
 ## Управление
@@ -31,4 +30,6 @@
 - `src/game.c`, `src/input.c`, `src/menu.c`, `src/main.c`: игровой цикл, ввод, меню
 
 ## работа программы
+
+<img width="520" height="516" alt="Screen Recording 2026-12-08 at 21 07 44 2" src="https://github.com/user-attachments/assets/385aa6cb-db05-42f9-86df-3bb74e5d8779" />
 
