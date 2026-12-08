@@ -8,6 +8,8 @@
 #include "bricks.h"
 #include "menu.h"
 
+#define BAR_W 12   /* ширина полоски разрушения */
+
 void paddle_move(Game *g, int dir)
 {
     if (g == NULL) {
@@ -54,14 +56,16 @@ void render_game(const Game *g)
 
     char canvas[FIELD_H][FIELD_W];
 
+    /* Сначала кирпичи: bricks_draw_to заливает всё поле пробелами,
+       поэтому рамку нужно рисовать только после неё. */
+    bricks_draw_to(g, canvas);
+
     for (int r = 0; r < FIELD_H; ++r) {
         for (int c = 0; c < FIELD_W; ++c) {
             if (r == 0 || r == FIELD_H - 1) {
                 canvas[r][c] = '-';
             } else if (c == 0 || c == FIELD_W - 1) {
                 canvas[r][c] = '|';
-            } else {
-                canvas[r][c] = ' ';
             }
         }
     }
@@ -69,8 +73,6 @@ void render_game(const Game *g)
     canvas[0][FIELD_W - 1] = '+';
     canvas[FIELD_H - 1][0] = '+';
     canvas[FIELD_H - 1][FIELD_W - 1] = '+';
-
-    bricks_draw_to(g, canvas);
 
     for (int i = 0; i < MAX_BONUSES; ++i) {
         if (!g->bonuses[i].active) {
@@ -107,21 +109,29 @@ void render_game(const Game *g)
         canvas[ball_y][ball_x] = 'O';
     }
 
-    clear_screen();
+    /* Курсор в начало без очистки экрана: так картинка не мерцает. */
+    printf("\033[H");
 
-    printf("Уровень: %d | Жизни: %d | Очки: %d\n",
-           g->level, g->lives, g->score);
-    printf("Разрушено: %d%% | Отскоков: %d | Скорость: %d\n",
-           destroyed_percent(g), g->ball.bounces, g->ball.speed);
-
-    for (int r = 0; r < FIELD_H; ++r) {
-        for (int c = 0; c < FIELD_W; ++c) {
-            putchar(canvas[r][c]);
-        }
-        putchar('\n');
+    for (int row = 0; row < FIELD_H; ++row) {
+        fwrite(canvas[row], 1, FIELD_W, stdout);
+        printf("\033[K\n");
     }
 
-    printf("Управление: A - влево, D - вправо, Enter - шаг, Q - выход\n");
+    /* Строки статуса в формате из задания. */
+    int percent = destroyed_percent(g);
+    int filled = (percent * BAR_W) / 100;
+
+    printf("уровень %d жизни %d очки %d\033[K\n",
+           g->level, g->lives, g->score);
+    for (int i = 0; i < BAR_W; ++i) {
+        fputs(i < filled ? "█" : "░", stdout);
+    }
+    printf(" кирпичей %d из %d (разрушено %d%%)\033[K\n",
+           g->bricks_alive, g->brick_count, percent);
+    printf("мяч: скорость %d, отскоков %d\033[K\n",
+           g->ball.speed, g->ball.bounces);
+    printf("A/D или стрелки - платформа, Q - выход\033[K\n");
+    fflush(stdout);
 }
 
 static int is_blank_line(const char *s)

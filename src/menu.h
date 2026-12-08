@@ -1,5 +1,6 @@
 #ifndef MENU_H
 #define MENU_H
+#include <stddef.h>
 #include "types.h"
 
 void clear_screen(void);
@@ -17,5 +18,12 @@ int  menu_choose_level(int count);
 
 // Таблица рекордов.
 void menu_show_records(const Record rec[], int count);
+
+// Понятный текст для Status (для сообщений об ошибках чтения файлов).
+const char *status_text(Status s);
+
+// Спрашивает имя игрока. Пробелы заменяются на _, длина не больше size-1 байт
+// (UTF-8 не режется посередине), пустое имя становится "Player".
+void read_name(const char *prompt, char *out, size_t size);
 
 #endif

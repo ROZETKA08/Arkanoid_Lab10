@@ -92,3 +92,79 @@ void menu_show_records(const Record rec[], int count) {
         printf("%2d. %-*s уровень %d  очки %d\n",
                i + 1, NAME_LEN, rec[i].name, rec[i].level, rec[i].score);
 }
+
+const char *status_text(Status s) {
+    switch (s) {
+    case OK:         return "ошибок нет";
+    case ERR_OPEN:   return "не удалось открыть файл";
+    case ERR_EMPTY:  return "файл пустой или в нём нет нужных данных";
+    case ERR_FORMAT: return "битая строка: неверное число полей или буквы вместо чисел";
+    case ERR_NUMBER: return "число вне допустимого диапазона или кирпич не помещается в поле";
+    }
+    return "неизвестная ошибка";
+}
+
+void read_name(const char *prompt, char *out, size_t size)
+{
+    char line[128];
+    size_t n = 0;
+
+    if (out == NULL || size < 8) {
+        return;
+    }
+    out[0] = '\0';
+
+    printf("%s", prompt);
+    if (fgets(line, sizeof(line), stdin) != NULL) {
+        const unsigned char *p = (const unsigned char *)line;
+
+        while (*p == ' ' || *p == '\t') {
+            ++p;                                    // пробелы в начале не нужны
+        }
+        while (*p != '\0' && *p != '\n') {
+            unsigned char c = *p;
+            if (c < 32 || c == 127 || (c >= 0x80 && c < 0xC0)) {
+                ++p;                                // управляющие и «одинокие» байты пропускаем
+                continue;
+            }
+            if (c == ' ' || c == '\t') {
+                c = '_';                            // в файле имя - одно слово
+            }
+
+            size_t len = 1;
+            if (c >= 0xF0)      len = 4;
+            else if (c >= 0xE0) len = 3;
+            else if (c >= 0xC0) len = 2;
+
+            int ok = 1;
+            for (size_t k = 1; k < len; ++k) {
+                if ((p[k] & 0xC0) != 0x80) {
+                    ok = 0;
+                }
+            }
+            if (!ok) {
+                ++p;
+                continue;
+            }
+            if (n + len > size - 1) {
+                break;                              // не влезает: не режем символ пополам
+            }
+            if (len == 1) {
+                out[n++] = (char)c;
+                ++p;
+            } else {
+                memcpy(out + n, p, len);
+                n += len;
+                p += len;
+            }
+        }
+    }
+
+    while (n > 0 && out[n - 1] == '_') {
+        --n;                                        // хвостовые пробелы
+    }
+    out[n] = '\0';
+    if (n == 0) {
+        strcpy(out, "Player");
+    }
+}
