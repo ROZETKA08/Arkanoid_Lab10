@@ -10,10 +10,6 @@ arkanoid: $(OBJS)
 src/%.o: src/%.c $(HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-test: tests/test_modules_1_2.c src/bricks.c src/ball.c $(HEADERS)
-	$(CC) $(CFLAGS) tests/test_modules_1_2.c src/bricks.c src/ball.c -o test_run $(LDLIBS)
-	./test_run
-
 run: arkanoid
 	./arkanoid
 

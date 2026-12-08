@@ -1,3 +1,6 @@
+nikita1 3 790
 rozetka 1 240
 [C[C[C[D 2 60
 nikita 1 30
+q 3 10
+ldql 1 10
