@@ -1,2 +1,3 @@
+rozetka 1 240
 [C[C[C[D 2 60
 nikita 1 30
